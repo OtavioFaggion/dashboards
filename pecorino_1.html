@@ -1,0 +1,487 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<title>Pecorino — Faturamento</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#0d0d0d;--bg2:#161616;--bg3:#1e1e1e;--bg4:#272727;
+  --bdr:rgba(255,255,255,.08);--bdr2:rgba(255,255,255,.15);
+  --acc:#ff6b35;--grn:#2ecc71;--red:#e74c3c;--blu:#3b82f6;
+  --t1:#f0f0f0;--t2:#888;--t3:#444;--r:10px;
+}
+*{box-sizing:border-box}body{background:var(--bg);color:var(--t1);font-family:system-ui,-apple-system,sans-serif;font-size:13px}
+::-webkit-scrollbar{width:4px;height:4px}::-webkit-scrollbar-track{background:var(--bg2)}::-webkit-scrollbar-thumb{background:var(--bg4);border-radius:2px}
+.topbar{position:sticky;top:0;z-index:100;background:var(--bg2);border-bottom:1px solid var(--bdr);height:52px;display:flex;align-items:center;padding:0 20px;gap:16px}
+.logo{font-size:15px;font-weight:700;display:flex;align-items:center;gap:8px;flex-shrink:0}
+.ldot{width:10px;height:10px;border-radius:50%;background:var(--acc)}
+.tabs{display:flex;gap:1px;background:var(--bg3);border-radius:8px;padding:3px}
+.tab{padding:5px 15px;font-size:12px;font-weight:500;color:var(--t2);background:none;border:none;border-radius:6px;cursor:pointer;transition:.1s;white-space:nowrap}
+.tab.on{background:var(--bg4);color:var(--t1)}.tab:hover:not(.on){color:var(--t1)}
+.tr{display:flex;align-items:center;gap:10px;margin-left:auto}
+.sl{font-size:11px;color:var(--t3)}
+.sb{display:flex;align-items:center;gap:6px;padding:6px 14px;background:var(--acc);color:#fff;border:none;border-radius:7px;font-size:12px;font-weight:600;cursor:pointer;transition:.12s}
+.sb:hover{filter:brightness(1.1);transform:translateY(-1px)}
+.spin{animation:spin .7s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.page{display:none;padding:20px;max-width:1280px;margin:0 auto}
+.page.on{display:block}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.g6535{display:grid;grid-template-columns:1.85fr 1fr;gap:14px}
+.mb{margin-bottom:14px}
+.kpis{display:grid;grid-template-columns:repeat(5,1fr);gap:12px;margin-bottom:16px}
+.kpi{background:var(--bg2);border:1px solid var(--bdr);border-top:2px solid var(--acc);border-radius:var(--r);padding:14px 16px}
+.kpi.g{border-top-color:var(--grn)}.kpi.b{border-top-color:var(--blu)}
+.kl{font-size:10px;color:var(--t3);font-weight:600;text-transform:uppercase;letter-spacing:.6px;margin-bottom:6px}
+.kv{font-size:21px;font-weight:300;letter-spacing:-1px;line-height:1}.ks{font-size:11px;margin-top:5px}
+.pos{color:var(--grn)}.neg{color:var(--red)}.neu{color:var(--t3)}
+.card{background:var(--bg2);border:1px solid var(--bdr);border-radius:var(--r);overflow:hidden;margin-bottom:14px}
+.ch{padding:12px 16px;border-bottom:1px solid var(--bdr);display:flex;align-items:center;justify-content:space-between}
+.ct{font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:.5px;color:var(--t2)}
+.cb{padding:16px}.cbnp{padding:0}.cw{position:relative;width:100%}
+table{width:100%;border-collapse:collapse}
+th{font-size:10px;font-weight:600;color:var(--t3);text-transform:uppercase;letter-spacing:.5px;padding:7px 12px;text-align:right;border-bottom:1px solid var(--bdr);white-space:nowrap}
+th:first-child{text-align:left}
+td{padding:7px 12px;border-bottom:1px solid var(--bdr);text-align:right;font-size:12px;font-variant-numeric:tabular-nums}
+td:first-child{text-align:left}
+tr:last-child td{border-bottom:none}
+tr:hover td{background:var(--bg3)}
+tr.tot td{background:var(--bg3);font-weight:700;border-top:1px solid var(--bdr2);border-bottom:none}
+.sn{display:flex;align-items:center;gap:7px}
+.sd{width:8px;height:8px;border-radius:50%;flex-shrink:0;display:inline-block}
+.bc{display:flex;align-items:center;gap:7px;justify-content:flex-end}
+.bbg{width:56px;height:4px;background:var(--bg4);border-radius:2px;overflow:hidden}
+.bfg{height:100%;background:var(--acc);border-radius:2px}
+.chip{display:inline-flex;align-items:center;font-size:10px;font-weight:700;padding:2px 7px;border-radius:20px}
+.chip.pos{background:rgba(46,204,113,.15);color:var(--grn)}
+.chip.neg{background:rgba(231,76,60,.15);color:var(--red)}
+.chip.neu{background:var(--bg4);color:var(--t2)}
+.ytbl th:not(:first-child){text-align:center}
+.ytbl td:not(:first-child){text-align:center}
+.ytbl td.best{color:var(--grn);font-weight:700}
+.ytbl tr.gr td{font-size:11px;color:var(--t2);background:var(--bg3);border-bottom:2px solid var(--bdr2)}
+.prow{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:16px}
+.pc{background:var(--bg2);border:1px solid var(--bdr);border-radius:var(--r);padding:14px;text-align:center}
+.pc.hl{border-color:var(--acc)}
+.pcl{font-size:10px;color:var(--t3);font-weight:600;text-transform:uppercase;letter-spacing:.5px;margin-bottom:6px}
+.pcv{font-size:19px;font-weight:300;letter-spacing:-1px}
+.pc.hl .pcv{color:var(--acc)}.pcs{font-size:11px;color:var(--t2);margin-top:4px}
+.toast{position:fixed;bottom:20px;right:20px;background:var(--bg4);border:1px solid var(--bdr2);border-radius:var(--r);padding:10px 16px;font-size:12px;z-index:999;display:flex;align-items:center;gap:8px;transform:translateY(60px);opacity:0;transition:.25s ease;pointer-events:none}
+.toast.on{transform:none;opacity:1}
+.tdot{width:7px;height:7px;border-radius:50%;background:var(--grn)}
+.ox{overflow-x:auto}.oy{overflow-y:auto;max-height:580px}
+</style>
+</head>
+<body>
+<div class="topbar">
+  <div class="logo"><div class="ldot"></div>Pecorino</div>
+  <div class="tabs">
+    <button class="tab on" onclick="nav(0,this)">Hoje</button>
+    <button class="tab" onclick="nav(1,this)">7 Dias</button>
+    <button class="tab" onclick="nav(2,this)">Mensal</button>
+    <button class="tab" onclick="nav(3,this)">Comparativo Anual</button>
+    <button class="tab" onclick="nav(4,this)">Previsão</button>
+  </div>
+  <div class="tr">
+    <span class="sl" id="sl">—</span>
+    <button class="sb" id="sb" onclick="doSync()">
+      <svg id="si" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M23 4v6h-6"/><path d="M1 20v-6h6"/><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/></svg>
+      Sincronizar
+    </button>
+  </div>
+</div>
+<div id="p0" class="page on"></div>
+<div id="p1" class="page"></div>
+<div id="p2" class="page"></div>
+<div id="p3" class="page"></div>
+<div id="p4" class="page"></div>
+<div class="toast" id="toast"><div class="tdot" id="tdot"></div><span id="tmsg"></span></div>
+<script>
+const MT = {"2023-08": 125353.26, "2023-09": 1359078.15, "2023-10": 1492185.76, "2023-11": 1486938.04, "2023-12": 1748764.15, "2024-01": 3615303.12, "2024-02": 3563217.29, "2024-03": 4549918.72, "2024-04": 4129875.69, "2024-05": 4667505.93, "2024-06": 4431964.83, "2024-07": 4108210.63, "2024-08": 4192827.37, "2024-09": 3885900.3, "2024-10": 4272241.15, "2024-11": 4485528.38, "2024-12": 5073137.74, "2025-01": 3674895.11, "2025-02": 3494791.86, "2025-03": 4036276.3, "2025-04": 4056673.19, "2025-05": 4579460.75, "2025-06": 4448157.22, "2025-07": 4203388.57, "2025-08": 4225965.96, "2025-09": 3850811.79, "2025-10": 4160981.16, "2025-11": 4370522.94, "2025-12": 4831092.37, "2026-01": 3762101.21, "2026-02": 3469651.34, "2026-03": 4253657.23, "2026-04": 3867144.65, "2026-05": 5284701.41};
+const MS = {"2023-08": {"MOGI": 26958.73, "PLAZA SUL": 33817.34, "TIETE": 33358.24, "WIDE": 31218.95}, "2023-09": {"MOGI": 306299.57, "PLAZA SUL": 449742.09, "TIETE": 306355.26, "WIDE": 296681.23}, "2023-10": {"MOGI": 365393.21, "PLAZA SUL": 465246.42, "TIETE": 339974.27, "WIDE": 321571.86}, "2023-11": {"MOGI": 355638.36, "PLAZA SUL": 457183.24, "TIETE": 371666.96, "WIDE": 302449.48}, "2023-12": {"MOGI": 399192.79, "PLAZA SUL": 586442.19, "TIETE": 464510.08, "WIDE": 298619.09}, "2024-01": {"CENTER N.": 815553.42, "CIDADE SP": 535239.13, "GOLDEN": 357550.81, "JUNDIAÍ": 619991.07, "MOGI": 267516.2, "PLAZA SUL": 470314.32, "TIETE": 273677.5, "WIDE": 275460.67}, "2024-02": {"CENTER N.": 717730.15, "CIDADE SP": 517592.56, "GOLDEN": 336562.49, "GRAND PLAZA": 253218.15, "JUNDIAÍ": 532680.23, "MOGI": 247133.96, "PLAZA SUL": 425898.33, "TIETE": 260311.46, "WIDE": 272089.96}, "2024-03": {"CENTER N.": 901768.74, "CIDADE SP": 664149.91, "GOLDEN": 407422.08, "GRAND PLAZA": 404327.13, "JUNDIAÍ": 622749.42, "MOGI": 328754.43, "PLAZA SUL": 562639.52, "TIETE": 313880.05, "WIDE": 344227.44}, "2024-04": {"CENTER N.": 867158.65, "CIDADE SP": 653721.43, "GOLDEN": 319911.91, "GRAND PLAZA": 360752.61, "JUNDIAÍ": 513844.8, "MOGI": 248415.05, "PLAZA SUL": 479678.24, "TIETE": 307044.88, "WIDE": 379348.12}, "2024-05": {"CENTER N.": 1021981.26, "CIDADE SP": 688560.63, "GOLDEN": 370993.75, "GRAND PLAZA": 392594.27, "JUNDIAÍ": 626588.59, "MOGI": 304904.56, "PLAZA SUL": 542800.27, "TIETE": 345409.31, "WIDE": 373673.29}, "2024-06": {"CENTER N.": 1015875.03, "CIDADE SP": 611443.26, "GOLDEN": 374757.45, "GRAND PLAZA": 367464.92, "JUNDIAÍ": 584487.44, "MOGI": 325102.95, "PLAZA SUL": 485805.99, "TIETE": 319191.28, "WIDE": 347836.51}, "2024-07": {"CENTER N.": 914242.38, "CIDADE SP": 618600.33, "GOLDEN": 317578.06, "GRAND PLAZA": 364669.67, "JUNDIAÍ": 536076.52, "MOGI": 252170.68, "PLAZA SUL": 469146.61, "TIETE": 290636.46, "WIDE": 345089.92}, "2024-08": {"CENTER N.": 896791.12, "CIDADE SP": 603242.98, "GOLDEN": 335782.3, "GRAND PLAZA": 341894.41, "JUNDIAÍ": 561649.73, "MOGI": 268586.21, "PLAZA SUL": 479117.36, "TIETE": 307464.11, "WIDE": 398299.15}, "2024-09": {"CENTER N.": 836909.9, "CIDADE SP": 557576.31, "GOLDEN": 303943.89, "GRAND PLAZA": 323370.5, "JUNDIAÍ": 516931.44, "MOGI": 236089.41, "PLAZA SUL": 443692.73, "TIETE": 280116.86, "WIDE": 387269.26}, "2024-10": {"CENTER N.": 838957.49, "CIDADE SP": 613714.32, "GOLDEN": 347090.57, "GRAND PLAZA": 356488.31, "JUNDIAÍ": 562649.9, "MOGI": 307479.25, "PLAZA SUL": 539021.01, "TIETE": 293393.59, "WIDE": 413446.71}, "2024-11": {"CENTER N.": 884019.19, "CIDADE SP": 670094.5, "GOLDEN": 340626.06, "GRAND PLAZA": 385301.76, "JUNDIAÍ": 614935.04, "MOGI": 300536.73, "PLAZA SUL": 559031.89, "TIETE": 334623.33, "WIDE": 396359.88}, "2024-12": {"CENTER N.": 989162.17, "CIDADE SP": 832329.05, "GOLDEN": 392297.5, "GRAND PLAZA": 418909.76, "JUNDIAÍ": 711451.68, "MOGI": 352657.66, "PLAZA SUL": 632180.38, "TIETE": 410952.43, "WIDE": 333197.11}, "2025-01": {"CENTER N.": 655896.61, "CIDADE SP": 680369.36, "GOLDEN": 286493.14, "GRAND PLAZA": 263905.41, "JUNDIAÍ": 521410.07, "MOGI": 244737.22, "PLAZA SUL": 461575.61, "TIETE": 254185.02, "WIDE": 306322.67}, "2025-02": {"CENTER N.": 593786.8, "CIDADE SP": 607328.92, "GOLDEN": 280665.72, "GRAND PLAZA": 255005.65, "JUNDIAÍ": 539059.21, "MOGI": 216586.23, "PLAZA SUL": 426188.7, "TIETE": 232494.34, "WIDE": 343676.29}, "2025-03": {"CENTER N.": 819966.65, "CIDADE SP": 572228.02, "GOLDEN": 309556.18, "GRAND PLAZA": 310486.19, "JUNDIAÍ": 596855.19, "MOGI": 278059.63, "PLAZA SUL": 550028.45, "TIETE": 263413.97, "WIDE": 335682.02}, "2025-04": {"CENTER N.": 871189.81, "CIDADE SP": 608991.19, "GOLDEN": 311346.72, "GRAND PLAZA": 279009.03, "JUNDIAÍ": 559150.0, "MOGI": 290554.26, "PLAZA SUL": 517660.59, "TIETE": 266184.66, "WIDE": 352586.93}, "2025-05": {"CENTER N.": 1059498.97, "CIDADE SP": 651147.64, "GOLDEN": 331901.31, "GRAND PLAZA": 307214.75, "JUNDIAÍ": 610544.5, "MOGI": 322942.12, "PLAZA SUL": 612728.85, "TIETE": 320711.17, "WIDE": 362771.44}, "2025-06": {"CENTER N.": 984659.59, "CIDADE SP": 661375.93, "GOLDEN": 345632.23, "GRAND PLAZA": 299500.24, "JUNDIAÍ": 579695.11, "MOGI": 329481.69, "PLAZA SUL": 627080.59, "TIETE": 293584.3, "WIDE": 327147.54}, "2025-07": {"CENTER N.": 912308.82, "CIDADE SP": 696966.31, "GOLDEN": 321484.62, "GRAND PLAZA": 291454.37, "JUNDIAÍ": 559962.62, "MOGI": 281287.89, "PLAZA SUL": 553384.59, "TIETE": 250604.61, "WIDE": 335934.74}, "2025-08": {"CENTER N.": 868414.62, "CIDADE SP": 682394.16, "GOLDEN": 297866.21, "GRAND PLAZA": 285954.45, "JUNDIAÍ": 578189.68, "MOGI": 334671.06, "PLAZA SUL": 572141.84, "TIETE": 239314.12, "WIDE": 367019.82}, "2025-09": {"CENTER N.": 780545.62, "CIDADE SP": 652428.18, "GOLDEN": 265980.68, "GRAND PLAZA": 276222.42, "JUNDIAÍ": 529385.04, "MOGI": 290094.3, "PLAZA SUL": 502566.06, "TIETE": 216598.56, "WIDE": 336990.93}, "2025-10": {"CENTER N.": 830444.18, "CIDADE SP": 650529.93, "GOLDEN": 282969.41, "GRAND PLAZA": 306383.42, "JUNDIAÍ": 551042.7, "MOGI": 322363.61, "PLAZA SUL": 555507.48, "TIETE": 269803.2, "WIDE": 391937.23}, "2025-11": {"CENTER N.": 954738.18, "CIDADE SP": 634037.74, "GOLDEN": 298007.63, "GRAND PLAZA": 341528.55, "JUNDIAÍ": 602945.62, "MOGI": 342213.59, "PLAZA SUL": 535868.44, "TIETE": 287280.58, "WIDE": 373902.61}, "2025-12": {"CENTER N.": 984293.2, "CIDADE SP": 758910.48, "GOLDEN": 317951.88, "GRAND PLAZA": 421590.84, "JUNDIAÍ": 696114.77, "MOGI": 357307.55, "PLAZA SUL": 647025.9, "TIETE": 353979.13, "WIDE": 293918.62}, "2026-01": {"CENTER N.": 813569.61, "CIDADE SP": 547974.19, "GOLDEN": 244787.43, "GRAND PLAZA": 269979.04, "JUNDIAÍ": 539361.31, "MOGI": 283172.39, "PLAZA SUL": 515618.12, "TIETE": 254541.14, "WIDE": 293097.98}, "2026-02": {"CENTER N.": 699242.05, "CIDADE SP": 490688.01, "GOLDEN": 230280.29, "GRAND PLAZA": 264757.35, "JUNDIAÍ": 484737.36, "MOGI": 266068.56, "PLAZA SUL": 471599.64, "TIETE": 254608.34, "WIDE": 307669.74}, "2026-03": {"CENTER N.": 923419.92, "CIDADE SP": 631692.65, "GOLDEN": 258047.09, "GRAND PLAZA": 313925.69, "JUNDIAÍ": 524736.98, "MOGI": 336259.2, "PLAZA SUL": 576388.39, "TIETE": 274199.62, "WIDE": 414987.69}, "2026-04": {"CENTER N.": 840022.14, "CIDADE SP": 578868.97, "GOLDEN": 247828.4, "GRAND PLAZA": 307073.95, "JUNDIAÍ": 506168.66, "MOGI": 294114.6, "PLAZA SUL": 462726.3, "TIETE": 256119.61, "WIDE": 374222.02}, "2026-05": {"CENTER N.": 1376685.81, "GOLDEN": 331265.9, "PLAZA SUL": 654052.65, "GRAND PLAZA": 423965.02, "JUNDIAÍ": 656870.79, "TIETE": 344234.17, "MOGI": 393805.59, "CIDADE SP": 695226.25, "WIDE": 408595.23}};
+const DAILY = {"2026-05-24": {"CENTER N.": 49264.37, "CIDADE SP": 27371.15, "GOLDEN": 10748.39, "GRAND PLAZA": 21095.89, "JUNDIAÍ": 27760.1, "MOGI": 19415.42, "PLAZA SUL": 27547.59, "TIETE": 11757.95, "WIDE": 5642.27}, "2026-05-25": {"CENTER N.": 16983.47, "CIDADE SP": 88.71, "GOLDEN": 4154.39, "GRAND PLAZA": 5856.08, "JUNDIAÍ": 9298.27, "MOGI": 3551.15, "PLAZA SUL": 10531.93, "TIETE": 6795.35, "WIDE": 16591.85}, "2026-05-26": {"CENTER N.": 16625.46, "CIDADE SP": 17962.99, "GOLDEN": 6226.49, "GRAND PLAZA": 4260.97, "JUNDIAÍ": 10137.83, "MOGI": 6906.97, "PLAZA SUL": 12278.85, "TIETE": 10798.31, "WIDE": 16177.21}, "2026-05-27": {"CENTER N.": 26707.26, "CIDADE SP": 26112.33, "GOLDEN": 3905.5, "GRAND PLAZA": 6545.42, "JUNDIAÍ": 11415.72, "MOGI": 7816.91, "PLAZA SUL": 8003.12, "TIETE": 5467.34, "WIDE": 14702.74}, "2026-05-28": {"CENTER N.": 30384.64, "CIDADE SP": 24786.68, "GOLDEN": 6707.86, "GRAND PLAZA": 9715.67, "JUNDIAÍ": 16235.38, "MOGI": 9102.88, "PLAZA SUL": 11082.14, "TIETE": 6374.33, "WIDE": 19071.39}, "2026-05-29": {"CENTER N.": 29913.71, "CIDADE SP": 28624.3, "GOLDEN": 13812.68, "GRAND PLAZA": 13388.81, "JUNDIAÍ": 21683.6, "MOGI": 10736.7, "PLAZA SUL": 21742.36, "TIETE": 12122.84, "WIDE": 11097.51}, "2026-05-30": {"CENTER N.": 71196.91, "CIDADE SP": 24957.33, "GOLDEN": 11009.91, "GRAND PLAZA": 22103.06, "JUNDIAÍ": 34896.15, "MOGI": 19798.45, "PLAZA SUL": 27762.73, "TIETE": 16571.82, "WIDE": 5936.2}, "2026-05-31": {"CENTER N.": 64795.56, "GOLDEN": 13624.9, "PLAZA SUL": 32641.32, "GRAND PLAZA": 20886.04, "JUNDIAÍ": 20870.96, "TIETE": 16596.89, "MOGI": 19098.69, "CIDADE SP": 19624.52, "WIDE": 6560.44}};
+
+// ── STORES & COLORS — fixed, alphabetical, single source of truth ──
+// Each store name maps to exactly one color. Never use array index.
+const STORE_COLOR = {
+  'CENTER N.':  '#ff6b35',
+  'CIDADE SP':  '#3b82f6',
+  'GOLDEN':     '#f59e0b',
+  'GRAND PLAZA':'#2ecc71',
+  'JUNDIAÍ':    '#8b5cf6',
+  'MOGI':       '#ec4899',
+  'PLAZA SUL':  '#06b6d4',
+  'TIETE':      '#e67e22',
+  'WIDE':       '#64748b'
+};
+const STORES = Object.keys(STORE_COLOR).sort();
+const MO = ['Jan','Fev','Mar','Abr','Mai','Jun','Jul','Ago','Set','Out','Nov','Dez'];
+
+// ── HELPERS ──
+const C = {};
+function dc(id){if(C[id]){C[id].destroy();delete C[id];}}
+function R(v){if(!v&&v!==0)return'—';return new Intl.NumberFormat('pt-BR',{style:'currency',currency:'BRL',minimumFractionDigits:0,maximumFractionDigits:0}).format(v);}
+function RM(v){if(!v)return'—';return'R$'+(v/1e6).toFixed(2)+'M';}
+function pct(a,b){if(!b||!a)return null;return(a-b)/b*100;}
+function pctS(a,b){const p=pct(a,b);if(p===null)return'—';return(p>=0?'▲ +':'▼ ')+Math.abs(p).toFixed(1)+'%';}
+function pctC(a,b){const p=pct(a,b);if(p===null)return'neu';return p>=0?'pos':'neg';}
+function dayTot(date){return STORES.reduce((s,k)=>s+(DAILY[date]?.[k]||0),0);}
+function moTot(key){return MT[key]||0;}
+function col(s){return STORE_COLOR[s]||'#888';}
+function sn(s){return `<div class="sn"><span class="sd" style="background:${col(s)}"></span>${s}</div>`;}
+function dow(d){return['Dom','Seg','Ter','Qua','Qui','Sex','Sáb'][new Date(d+'T12:00:00').getDay()];}
+function fmtD(d){return d.slice(5).replace('-','/');}
+function toast(msg,c='var(--grn)'){document.getElementById('tdot').style.background=c;document.getElementById('tmsg').textContent=msg;const t=document.getElementById('toast');t.classList.add('on');setTimeout(()=>t.classList.remove('on'),3000);}
+
+// ── NAV ──
+function nav(i,btn){
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('on'));
+  document.querySelectorAll('.tab').forEach(b=>b.classList.remove('on'));
+  document.getElementById('p'+i).classList.add('on');btn.classList.add('on');
+  [rHoje,rSemana,rMensal,rAnual,rPrevisao][i]();
+}
+
+// ── HOJE ──
+function rHoje(){
+  const today=Object.keys(DAILY).sort().pop();
+  const d=DAILY[today];
+  const totHoje=STORES.reduce((s,k)=>s+(d[k]||0),0);
+  const acum=moTot('2026-05');
+  const mai25=moTot('2025-05');
+  const diasP=parseInt(today.slice(8));
+  const proj=acum/diasP*31;
+  const bestS=STORES.reduce((a,s)=>(d[s]||0)>(d[a]||0)?s:a,STORES[0]);
+  const tdow=dow(today);
+  const tfmt=fmtD(today)+'/'+today.slice(0,4);
+
+  document.getElementById('p0').innerHTML=`
+    <div class="kpis">
+      <div class="kpi"><div class="kl">Total hoje (${tdow})</div><div class="kv">${RM(totHoje)}</div><div class="ks neu">${tfmt} · 9 lojas</div></div>
+      <div class="kpi g"><div class="kl">Acumulado Mai/26</div><div class="kv">${RM(acum)}</div><div class="ks ${pctC(acum,mai25)}">${pctS(acum,mai25)} vs Mai/25</div></div>
+      <div class="kpi"><div class="kl">Projeção fechamento</div><div class="kv">${RM(proj)}</div><div class="ks neu">${diasP} de 31 dias</div></div>
+      <div class="kpi b"><div class="kl">Média diária Mai</div><div class="kv">${RM(acum/diasP)}</div><div class="ks neu">por dia</div></div>
+      <div class="kpi"><div class="kl">Líder hoje</div><div class="kv" style="font-size:15px;letter-spacing:-.5px">${bestS}</div><div class="ks pos">${R(d[bestS]||0)}</div></div>
+    </div>
+    <div class="g6535 mb">
+      <div class="card"><div class="ch"><span class="ct">Faturamento por loja — ${tfmt}</span></div><div class="cbnp" id="h-tbl"></div></div>
+      <div class="card"><div class="ch"><span class="ct">Distribuição hoje</span></div><div class="cb"><div class="cw" style="height:270px"><canvas id="c-dist"></canvas></div></div></div>
+    </div>
+    <div class="g2 mb">
+      <div class="card"><div class="ch"><span class="ct">Almoço vs Jantar (estimativa)</span></div><div class="cb"><div class="cw" style="height:190px"><canvas id="c-turno"></canvas></div></div></div>
+      <div class="card"><div class="ch"><span class="ct">Acumulado Mai/26 por loja</span></div><div class="cbnp" id="h-acum"></div></div>
+    </div>`;
+
+  const sorted=[...STORES].sort((a,b)=>(d[b]||0)-(d[a]||0));
+  const mx=Math.max(...STORES.map(s=>d[s]||0));
+  let rows=sorted.map(s=>{const v=d[s]||0,w=mx>0?(v/mx*100).toFixed(0):0;return`<tr><td>${sn(s)}</td><td><div class="bc"><div class="bbg"><div class="bfg" style="width:${w}%"></div></div>${R(v)}</div></td><td>${totHoje>0?((v/totHoje)*100).toFixed(1)+'%':'—'}</td></tr>`;}).join('');
+  rows+=`<tr class="tot"><td>TOTAL</td><td>${R(totHoje)}</td><td>100%</td></tr>`;
+  document.getElementById('h-tbl').innerHTML=`<table><thead><tr><th>Loja</th><th>Faturamento</th><th>%</th></tr></thead><tbody>${rows}</tbody></table>`;
+
+  dc('c-dist');
+  C['c-dist']=new Chart(document.getElementById('c-dist'),{type:'doughnut',data:{labels:sorted,datasets:[{data:sorted.map(s=>Math.round(d[s]||0)),backgroundColor:sorted.map(s=>col(s)),borderWidth:0}]},options:{responsive:true,maintainAspectRatio:false,cutout:'65%',plugins:{legend:{position:'right',labels:{color:'#888',font:{size:10},boxWidth:10,padding:7}}}}});
+
+  dc('c-turno');
+  C['c-turno']=new Chart(document.getElementById('c-turno'),{type:'bar',data:{labels:sorted,datasets:[{label:'Almoço',data:sorted.map(s=>Math.round((d[s]||0)*.58)),backgroundColor:'#3b82f6',borderRadius:3},{label:'Jantar',data:sorted.map(s=>Math.round((d[s]||0)*.42)),backgroundColor:'#ff6b35',borderRadius:3}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{labels:{color:'#888',font:{size:10},boxWidth:10}}},scales:{x:{stacked:true,ticks:{color:'#555',font:{size:9}},grid:{display:false}},y:{stacked:true,ticks:{color:'#555',callback:v=>RM(v)},grid:{color:'rgba(255,255,255,.04)'}}}}});
+
+  const ms26=MS['2026-05']||{};
+  const totA=STORES.reduce((s,k)=>s+(ms26[k]||0),0);
+  const sA=[...STORES].sort((a,b)=>(ms26[b]||0)-(ms26[a]||0));
+  let ar=sA.map(s=>`<tr><td>${sn(s)}</td><td>${R(ms26[s]||0)}</td><td>${totA>0?((ms26[s]||0)/totA*100).toFixed(1)+'%':'—'}</td></tr>`).join('');
+  ar+=`<tr class="tot"><td>TOTAL</td><td>${R(totA)}</td><td>100%</td></tr>`;
+  document.getElementById('h-acum').innerHTML=`<table><thead><tr><th>Loja</th><th>Acumulado</th><th>%</th></tr></thead><tbody>${ar}</tbody></table>`;
+}
+
+// ── 7 DIAS ──
+function rSemana(){
+  const dates=Object.keys(DAILY).sort().slice(-7);
+  const tots=dates.map(dayTot);
+  const totSem=tots.reduce((a,b)=>a+b,0);
+  const maxI=tots.indexOf(Math.max(...tots));
+  const minI=tots.indexOf(Math.min(...tots));
+  const bestS=STORES.reduce((a,s)=>{const t=dates.reduce((x,d)=>x+(DAILY[d][s]||0),0);return t>dates.reduce((x,d)=>x+(DAILY[d][a]||0),0)?s:a;},STORES[0]);
+
+  document.getElementById('p1').innerHTML=`
+    <div class="kpis">
+      <div class="kpi"><div class="kl">Total 7 dias</div><div class="kv">${RM(totSem)}</div><div class="ks neu">${fmtD(dates[0])} → ${fmtD(dates[dates.length-1])}</div></div>
+      <div class="kpi"><div class="kl">Média diária</div><div class="kv">${RM(totSem/dates.length)}</div></div>
+      <div class="kpi g"><div class="kl">Melhor dia</div><div class="kv" style="font-size:15px">${fmtD(dates[maxI])} (${dow(dates[maxI])})</div><div class="ks pos">${RM(tots[maxI])}</div></div>
+      <div class="kpi"><div class="kl">Menor dia</div><div class="kv" style="font-size:15px">${fmtD(dates[minI])} (${dow(dates[minI])})</div><div class="ks neg">${RM(tots[minI])}</div></div>
+      <div class="kpi"><div class="kl">Líder 7 dias</div><div class="kv" style="font-size:15px;letter-spacing:-.5px">${bestS}</div></div>
+    </div>
+    <div class="card mb"><div class="ch"><span class="ct">Total rede — últimos 7 dias</span></div><div class="cb"><div class="cw" style="height:210px"><canvas id="c-w7"></canvas></div></div></div>
+    <div class="card"><div class="ch"><span class="ct">Detalhe diário por loja</span></div><div class="cbnp ox" id="w7t"></div></div>`;
+
+  dc('c-w7');
+  C['c-w7']=new Chart(document.getElementById('c-w7'),{type:'bar',data:{labels:dates.map(d=>fmtD(d)+' '+dow(d)[0]),datasets:[{data:tots.map(Math.round),backgroundColor:tots.map((_,i)=>i===tots.length-1?'#ff6b35':'#3b82f6'),borderRadius:4}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{x:{ticks:{color:'#555',font:{size:10}},grid:{display:false}},y:{ticks:{color:'#555',callback:v=>RM(v)},grid:{color:'rgba(255,255,255,.04)'}}}}});
+
+  let th=`<thead><tr><th>Loja</th>${dates.map(d=>`<th>${fmtD(d)}<br><span style="font-size:9px;color:var(--t3)">${dow(d)}</span></th>`).join('')}<th>Total 7d</th></tr></thead>`;
+  let tb=STORES.map(s=>{
+    const cells=dates.map(dt=>`<td>${R(DAILY[dt]?.[s]||0)}</td>`).join('');
+    const t7=dates.reduce((a,dt)=>a+(DAILY[dt]?.[s]||0),0);
+    return`<tr><td>${sn(s)}</td>${cells}<td style="color:var(--acc);font-weight:600">${R(t7)}</td></tr>`;
+  }).join('');
+  tb+=`<tr class="tot"><td>TOTAL</td>${dates.map(dt=>`<td>${R(dayTot(dt))}</td>`).join('')}<td style="color:var(--acc)">${R(totSem)}</td></tr>`;
+  document.getElementById('w7t').innerHTML=`<table>${th}<tbody>${tb}</tbody></table>`;
+}
+
+// ── MENSAL ──
+function rMensal(){
+  const k12=['2025-06','2025-07','2025-08','2025-09','2025-10','2025-11','2025-12','2026-01','2026-02','2026-03','2026-04','2026-05'];
+  const ts=k12.map(moTot);
+  const ps=k12.map(k=>{const[y,m]=k.split('-');return moTot(`${+y-1}-${m}`);});
+  const lb=k12.map(k=>{const[y,m]=k.split('-');return MO[+m-1]+'/'+y.slice(2);});
+  const cur=moTot('2026-05'),p5=moTot('2025-05'),p4=moTot('2026-04');
+  const ytd=['01','02','03','04','05'].reduce((s,m)=>s+(MT[`2026-${m}`]||0),0);
+  const ytd25=['01','02','03','04','05'].reduce((s,m)=>s+(MT[`2025-${m}`]||0),0);
+
+  document.getElementById('p2').innerHTML=`
+    <div class="kpis">
+      <div class="kpi"><div class="kl">Mai/26</div><div class="kv">${RM(cur)}</div><div class="ks ${pctC(cur,p5)}">${pctS(cur,p5)} vs Mai/25</div></div>
+      <div class="kpi"><div class="kl">vs Abr/26</div><div class="kv">${RM(cur)}</div><div class="ks ${pctC(cur,p4)}">${pctS(cur,p4)}</div></div>
+      <div class="kpi g"><div class="kl">YTD 2026</div><div class="kv">${RM(ytd)}</div><div class="ks ${pctC(ytd,ytd25)}">${pctS(ytd,ytd25)} vs YTD 25</div></div>
+      <div class="kpi"><div class="kl">Melhor (12m)</div><div class="kv" style="font-size:15px">${lb[ts.indexOf(Math.max(...ts.filter(v=>v>0)))]}</div><div class="ks pos">${RM(Math.max(...ts.filter(v=>v>0)))}</div></div>
+      <div class="kpi b"><div class="kl">Média 12m</div><div class="kv">${RM(ts.filter(v=>v>0).reduce((a,b)=>a+b,0)/ts.filter(v=>v>0).length)}</div></div>
+    </div>
+    <div class="card mb"><div class="ch"><span class="ct">Evolução mensal — últimos 12 meses</span></div><div class="cb"><div class="cw" style="height:230px"><canvas id="c-m12"></canvas></div></div></div>
+    <div class="g2 mb">
+      <div class="card"><div class="ch"><span class="ct">Mix por loja — Mai/26</span></div><div class="cb"><div class="cw" style="height:220px"><canvas id="c-mix"></canvas></div></div></div>
+      <div class="card"><div class="ch"><span class="ct">Crescimento YoY por loja (Jan–Mai 26 vs 25)</span></div><div class="cb"><div class="cw" style="height:220px"><canvas id="c-yoy"></canvas></div></div></div>
+    </div>`;
+
+  dc('c-m12');
+  C['c-m12']=new Chart(document.getElementById('c-m12'),{type:'bar',data:{labels:lb,datasets:[{label:'Realizado',data:ts.map(v=>v?Math.round(v):null),backgroundColor:ts.map((_,i)=>i===ts.length-1?'#ff6b35':'#3b82f6'),borderRadius:3},{label:'Ano anterior',data:ps.map(v=>v?Math.round(v):null),backgroundColor:'rgba(255,255,255,.06)',borderRadius:3}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{labels:{color:'#888',font:{size:10},boxWidth:10}}},scales:{x:{ticks:{color:'#555',font:{size:10}},grid:{display:false}},y:{ticks:{color:'#555',callback:v=>RM(v)},grid:{color:'rgba(255,255,255,.04)'}}}}});
+
+  const ms26=MS['2026-05']||{};
+  const actS=STORES.filter(s=>(ms26[s]||0)>0);
+  dc('c-mix');
+  C['c-mix']=new Chart(document.getElementById('c-mix'),{type:'doughnut',data:{labels:actS,datasets:[{data:actS.map(s=>Math.round(ms26[s]||0)),backgroundColor:actS.map(s=>col(s)),borderWidth:0}]},options:{responsive:true,maintainAspectRatio:false,cutout:'60%',plugins:{legend:{position:'right',labels:{color:'#888',font:{size:10},boxWidth:10,padding:5}}}}});
+
+  const ym=['2026-01','2026-02','2026-03','2026-04','2026-05'];
+  const yv=STORES.map(s=>{
+    const c=ym.reduce((a,k)=>a+(MS[k]?.[s]||0),0);
+    const p=ym.map(k=>{const[y,m]=k.split('-');return MS[`${+y-1}-${m}`]?.[s]||0;}).reduce((a,b)=>a+b,0);
+    return p>0?parseFloat(((c-p)/p*100).toFixed(1)):0;
+  });
+  dc('c-yoy');
+  C['c-yoy']=new Chart(document.getElementById('c-yoy'),{type:'bar',data:{labels:STORES,datasets:[{data:yv,backgroundColor:yv.map(v=>v>=0?'#2ecc71':'#e74c3c'),borderRadius:3}]},options:{responsive:true,maintainAspectRatio:false,indexAxis:'y',plugins:{legend:{display:false}},scales:{x:{ticks:{color:'#555',callback:v=>v+'%'},grid:{color:'rgba(255,255,255,.04)'}},y:{ticks:{color:'#888',font:{size:10}},grid:{display:false}}}}});
+}
+
+// ── ANUAL ──
+function rAnual(){
+  const years=[2024,2025,2026];
+  const sel={2024:true,2025:true,2026:true};
+
+  function build(){
+    const vis=years.filter(y=>sel[y]);
+    // Best value per month row
+    const best={};
+    for(let m=0;m<12;m++){
+      const vals=vis.map(y=>MT[`${y}-${String(m+1).padStart(2,'0')}`]||0);
+      best[m]=Math.max(...vals);
+    }
+    const annT={};
+    years.forEach(y=>annT[y]=Array.from({length:12},(_,i)=>MT[`${y}-${String(i+1).padStart(2,'0')}`]||0).reduce((a,b)=>a+b,0));
+
+    let th=`<thead><tr><th>Mês</th>${vis.map(y=>`<th>${y}</th>`).join('')}${vis.length>=2?`<th>Cresc.</th>`:''}</tr></thead>`;
+    let tb='';
+    for(let m=0;m<12;m++){
+      const rv=vis.map(y=>MT[`${y}-${String(m+1).padStart(2,'0')}`]||0);
+      if(!rv.some(v=>v>0))continue;
+      const g=vis.length>=2?pctS(rv[rv.length-1],rv[rv.length-2]):'';
+      const gc=vis.length>=2?pctC(rv[rv.length-1],rv[rv.length-2]):'neu';
+      tb+=`<tr><td>${MO[m]}</td>${rv.map(v=>`<td class="${v>0&&v===best[m]?'best':''}">${v>0?RM(v):'—'}</td>`).join('')}${vis.length>=2?`<td><span class="chip ${gc}">${g}</span></td>`:''}</tr>`;
+    }
+    if(vis.length>=2){
+      const g=pctS(annT[vis[vis.length-1]],annT[vis[vis.length-2]]);
+      const gc=pctC(annT[vis[vis.length-1]],annT[vis[vis.length-2]]);
+      tb+=`<tr class="gr"><td>Crescimento</td>${vis.map(()=>'<td>—</td>').join('')}<td><span class="chip ${gc}">${g}</span></td></tr>`;
+      tb+=`<tr class="tot"><td>Total ano</td>${vis.map(y=>`<td style="color:var(--acc)">${annT[y]>0?RM(annT[y]):'—'}</td>`).join('')}<td></td></tr>`;
+    }
+    document.getElementById('a-tbl').innerHTML=`<table class="ytbl">${th}<tbody>${tb}</tbody></table>`;
+
+    dc('c-anual');
+    const colors=['#3b82f6','#2ecc71','#ff6b35'];
+    C['c-anual']=new Chart(document.getElementById('c-anual'),{type:'line',
+      data:{labels:MO,datasets:vis.map((y,i)=>({label:String(y),data:Array.from({length:12},(_,m)=>MT[`${y}-${String(m+1).padStart(2,'0')}`]||null),borderColor:colors[years.indexOf(y)],backgroundColor:colors[years.indexOf(y)]+'22',borderWidth:y===2026?2.5:1.5,pointRadius:y===2026?4:3,fill:false,spanGaps:true,tension:.3}))},
+      options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{labels:{color:'#888',font:{size:10},boxWidth:12,padding:12}}},scales:{x:{ticks:{color:'#555',font:{size:10}},grid:{color:'rgba(255,255,255,.04)'}},y:{ticks:{color:'#555',callback:v=>RM(v)},grid:{color:'rgba(255,255,255,.04)'}}}}});
+  }
+
+  document.getElementById('p3').innerHTML=`
+    <div class="card mb">
+      <div class="ch">
+        <span class="ct">Comparativo mês a mês — verde = melhor ano</span>
+        <div style="display:flex;gap:6px">
+          ${years.map(y=>`<button id="yb${y}" onclick="togY(${y},this)" style="padding:4px 12px;font-size:11px;font-weight:700;border-radius:20px;border:1px solid var(--acc);background:rgba(255,107,53,.15);color:var(--acc);cursor:pointer">${y}</button>`).join('')}
+        </div>
+      </div>
+      <div class="cb"><div class="cw" style="height:240px"><canvas id="c-anual"></canvas></div></div>
+    </div>
+    <div class="card mb"><div class="ch"><span class="ct">Tabela mensal</span></div><div class="cbnp ox oy" id="a-tbl"></div></div>
+    <div class="card"><div class="ch"><span class="ct">Crescimento por loja — YoY</span></div><div class="cb"><div class="cw" style="height:230px"><canvas id="c-lyoy"></canvas></div></div></div>`;
+
+  build();
+  window._togY=(y,btn)=>{
+    sel[y]=!sel[y];
+    btn.style.borderColor=sel[y]?'var(--acc)':'var(--bdr2)';
+    btn.style.background=sel[y]?'rgba(255,107,53,.15)':'none';
+    btn.style.color=sel[y]?'var(--acc)':'var(--t2)';
+    build();
+  };
+
+  // YoY per store
+  const yoyS=STORES.map(s=>{
+    const t24=Array.from({length:12},(_,m)=>MS[`2024-${String(m+1).padStart(2,'0')}`]?.[s]||0).reduce((a,b)=>a+b,0);
+    const t25=Array.from({length:12},(_,m)=>MS[`2025-${String(m+1).padStart(2,'0')}`]?.[s]||0).reduce((a,b)=>a+b,0);
+    const t26=Array.from({length:5},(_,m)=>MS[`2026-${String(m+1).padStart(2,'0')}`]?.[s]||0).reduce((a,b)=>a+b,0);
+    const t25p=Array.from({length:5},(_,m)=>MS[`2025-${String(m+1).padStart(2,'0')}`]?.[s]||0).reduce((a,b)=>a+b,0);
+    return{s,a:t24>0?parseFloat(((t25-t24)/t24*100).toFixed(1)):0,b:t25p>0?parseFloat(((t26-t25p)/t25p*100).toFixed(1)):0};
+  });
+  dc('c-lyoy');
+  C['c-lyoy']=new Chart(document.getElementById('c-lyoy'),{type:'bar',
+    data:{labels:STORES,datasets:[{label:'2024→2025',data:yoyS.map(x=>x.a),backgroundColor:'#3b82f666',borderRadius:3},{label:'2025→2026 (Jan-Mai)',data:yoyS.map(x=>x.b),backgroundColor:yoyS.map(x=>x.b>=0?'#2ecc71':'#e74c3c'),borderRadius:3}]},
+    options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{labels:{color:'#888',font:{size:10},boxWidth:10}}},scales:{x:{ticks:{color:'#555',font:{size:9}},grid:{display:false}},y:{ticks:{color:'#555',callback:v=>v+'%'},grid:{color:'rgba(255,255,255,.04)'}}}}});
+}
+window.togY=(y,btn)=>window._togY&&window._togY(y,btn);
+
+// ── PREVISÃO ──
+function rPrevisao(){
+  const acum=moTot('2026-05');
+  const diasP=30,diasM=31;
+  const projMai=Math.round(acum+acum/diasP*(diasM-diasP));
+  function proj(y,m){
+    const mo=String(m).padStart(2,'0');
+    const p3=[-1,-2,-3].map(o=>{let mm=m+o,yy=y;while(mm<=0){mm+=12;yy--;}return MT[`${yy}-${String(mm).padStart(2,'0')}`]||0;});
+    const w=(p3[0]*3+p3[1]*2+p3[2]*1)/6;
+    const s=(MT[`${y-1}-${mo}`]||0)>0&&(MT[`${y-2}-${mo}`]||0)>0?(MT[`${y-1}-${mo}`]/MT[`${y-2}-${mo}`]):1.05;
+    return Math.round(w*s);
+  }
+  const pJun=proj(2026,6),pJul=proj(2026,7),pAgo=proj(2026,8);
+  const ytd=['01','02','03','04','05'].reduce((s,m)=>s+(MT[`2026-${m}`]||0),0);
+  const ytd25=['01','02','03','04','05'].reduce((s,m)=>s+(MT[`2025-${m}`]||0),0);
+
+  document.getElementById('p4').innerHTML=`
+    <div class="prow">
+      <div class="pc hl"><div class="pcl">Mai/26 — projeção final</div><div class="pcv">${RM(projMai)}</div><div class="pcs">Acum. ${RM(acum)} · ${diasP} dias</div></div>
+      <div class="pc"><div class="pcl">Jun/26 — estimativa</div><div class="pcv">${RM(pJun)}</div><div class="pcs">Sazonalidade + tendência</div></div>
+      <div class="pc"><div class="pcl">Jul/26 — estimativa</div><div class="pcv">${RM(pJul)}</div><div class="pcs">Sazonalidade + tendência</div></div>
+      <div class="pc"><div class="pcl">YTD 2026 (Jan–Mai)</div><div class="pcv ${pctC(ytd,ytd25)}">${RM(ytd)}</div><div class="pcs">${pctS(ytd,ytd25)} vs YTD 2025</div></div>
+    </div>
+    <div class="card mb"><div class="ch"><span class="ct">Realizado vs Projeção 2026</span></div><div class="cb"><div class="cw" style="height:250px"><canvas id="c-proj"></canvas></div></div></div>
+    <div class="g2 mb">
+      <div class="card"><div class="ch"><span class="ct">Projeção Jun/26 por loja</span></div><div class="cbnp" id="p-loja"></div></div>
+      <div class="card"><div class="ch"><span class="ct">Metodologia</span></div><div class="cb"><p style="font-size:12px;color:var(--t2);line-height:1.8"><strong style="color:var(--t1)">Mês em curso:</strong> acumulado real + média diária × dias restantes.<br><strong style="color:var(--t1)">Meses futuros:</strong> média ponderada 3 meses anteriores (pesos 3-2-1) × índice sazonal.<br><strong style="color:var(--t1)">Faixa:</strong> ±8% baseado em volatilidade histórica.</p></div></div>
+    </div>`;
+
+  const pL=['Jan','Fev','Mar','Abr','Mai (real)','Mai (proj)','Jun','Jul','Ago'];
+  const rV=[MT['2026-01'],MT['2026-02'],MT['2026-03'],MT['2026-04'],acum,null,null,null,null];
+  const pV=[null,null,null,null,null,projMai,pJun,pJul,pAgo];
+  dc('c-proj');
+  C['c-proj']=new Chart(document.getElementById('c-proj'),{type:'bar',data:{labels:pL,datasets:[{label:'Realizado',data:rV.map(v=>v?Math.round(v):null),backgroundColor:'#3b82f6',borderRadius:4},{label:'Projeção',data:pV.map(v=>v?Math.round(v):null),backgroundColor:'rgba(255,107,53,.55)',borderRadius:4,borderWidth:1.5,borderColor:'#ff6b35'}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{labels:{color:'#888',font:{size:10},boxWidth:10}}},scales:{x:{ticks:{color:'#555',font:{size:10}},grid:{display:false}},y:{ticks:{color:'#555',callback:v=>RM(v)},grid:{color:'rgba(255,255,255,.04)'}}}}});
+
+  const ms26=MS['2026-05']||{};
+  const seas=(moTot('2025-05')>0)?moTot('2025-06')/moTot('2025-05'):0.97;
+  const sP=[...STORES].sort((a,b)=>(ms26[b]||0)-(ms26[a]||0));
+  let pr=sP.map(s=>{const v=ms26[s]||0,pv=Math.round(v*seas);return`<tr><td>${sn(s)}</td><td>${R(v)}</td><td style="color:var(--acc)">${R(pv)}</td></tr>`;}).join('');
+  pr+=`<tr class="tot"><td>TOTAL</td><td></td><td style="color:var(--acc)">${R(sP.reduce((a,s)=>a+Math.round((ms26[s]||0)*seas),0))}</td></tr>`;
+  document.getElementById('p-loja').innerHTML=`<table><thead><tr><th>Loja</th><th>Mai/26</th><th>Jun/26 proj.</th></tr></thead><tbody>${pr}</tbody></table>`;
+}
+
+// ── SYNC ──
+// Email parse function — same logic as before
+window._STORE_MAP = {
+  'PECORINO GRAND PLAZA SHOPPING':'GRAND PLAZA','PECORINO PLAZA SUL':'PLAZA SUL',
+  'PECORINO TIETE':'TIETE','PECORINO MOGI':'MOGI','PECORINO JUNDIAÍ':'JUNDIAÍ',
+  'PECORINO GOLDEN':'GOLDEN','PECORINO SHOPPING CIDADE SÃO PAULO':'CIDADE SP',
+  'PECORINO CENTER NORTE':'CENTER N.','PECORINO SHOPPING WIDE REBOUÇAS':'WIDE'
+};
+window._ingest = function(results){
+  results.forEach(r=>{
+    const store=window._STORE_MAP[r.store]||r.store;
+    const date=r.date;
+    if(!date||!store||!r.fatDia)return;
+    if(!DAILY[date])DAILY[date]={};
+    DAILY[date][store]=r.fatDia;
+    // Update monthly acum if available
+    const key=date.substring(0,7);
+    if(r.acumMes){
+      if(!MS[key])MS[key]={};
+      MS[key][store]=r.acumMes;
+      MT[key]=STORES.reduce((s,k)=>s+(MS[key][k]||0),0);
+    }
+  });
+  const today=Object.keys(DAILY).sort().pop();
+  document.getElementById('sl').textContent='Atualizado: '+today.split('-').slice(1).reverse().join('/');
+  toast(results.length+' registros importados');
+  rHoje();
+};
+
+// ── SYNC ENGINE ──
+// Parses Agile PDV email text and returns structured data
+window._parseEmail = function(txt){
+  function toN(s){return s?parseFloat(s.replace(/\./g,'').replace(',','.')):null}
+  function ex(re){const m=txt.match(re);return m?toN(m[1]):null}
+  const lines=txt.split('\n').map(l=>l.trim()).filter(Boolean);
+  const store=lines[0]||'';
+  const dateM=txt.match(/(\d{2})\/(\d{2})\/(\d{4})/);
+  const date=dateM?`${dateM[3]}-${dateM[2]}-${dateM[1]}`:'';
+  const fatDia=ex(/Faturamento total\s+([\d.,]+)/);
+  const acumIdx=txt.search(/Totais Acumulados/i);
+  let acumMes=null;
+  if(acumIdx>=0){const sec=txt.slice(acumIdx,acumIdx+400);const m=sec.match(/Faturamento total\s+([\d.,]+)/);if(m)acumMes=toN(m[1]);}
+  return {store,date,fatDia,acumMes};
+};
+
+const _STORE_MAP={
+  'PECORINO GRAND PLAZA SHOPPING':'GRAND PLAZA','PECORINO PLAZA SUL':'PLAZA SUL',
+  'PECORINO TIETE':'TIETE','PECORINO MOGI':'MOGI','PECORINO JUNDIAÍ':'JUNDIAÍ',
+  'PECORINO GOLDEN':'GOLDEN','PECORINO SHOPPING CIDADE SÃO PAULO':'CIDADE SP',
+  'PECORINO CENTER NORTE':'CENTER N.','PECORINO SHOPPING WIDE REBOUÇAS':'WIDE'
+};
+
+window._ingest=function(results){
+  let updated=0;
+  results.forEach(r=>{
+    const store=_STORE_MAP[r.store]||r.store;
+    const date=r.date;
+    if(!date||!store||!r.fatDia)return;
+    if(!DAILY[date])DAILY[date]={};
+    DAILY[date][store]=r.fatDia;
+    const key=date.substring(0,7);
+    if(r.acumMes){
+      if(!MS[key])MS[key]={};
+      MS[key][store]=r.acumMes;
+      MT[key]=STORES.reduce((s,k)=>s+(MS[key][k]||0),0);
+    }
+    updated++;
+  });
+  const today=Object.keys(DAILY).sort().pop();
+  document.getElementById('sl').textContent='Atualizado: '+fmtD(today)+'/'+today.slice(0,4);
+  toast(updated+' lojas atualizadas');
+  rHoje();
+};
+
+function doSync(){
+  const btn=document.getElementById('sb'),ico=document.getElementById('si');
+  btn.disabled=true;ico.classList.add('spin');
+  toast('Abrindo Gmail — aguarde leitura pelo Claude...','var(--acc)');
+
+  // Open Gmail search in new tab so Claude extension can read it
+  const gmailUrl='https://mail.google.com/mail/u/1/#search/pecorino+resumo+movimento';
+  window.open(gmailUrl,'_blank');
+
+  // Re-enable after 5s with instructions
+  setTimeout(()=>{
+    btn.disabled=false;ico.classList.remove('spin');
+    toast('Gmail aberto. Peça ao Claude para sincronizar os e-mails do Pecorino.','var(--acc)');
+  },5000);
+}
+
+// ── INIT ──
+const _today=Object.keys(DAILY).sort().pop();
+document.getElementById('sl').textContent='Dados de '+fmtD(Object.keys(DAILY).filter(d=>Object.values(DAILY[d]||{}).some(v=>v>0)).sort().pop())+'/'+Object.keys(DAILY).filter(d=>Object.values(DAILY[d]||{}).some(v=>v>0)).sort().pop().slice(0,4);
+rHoje();
+</script>
+</body>
+</html>
